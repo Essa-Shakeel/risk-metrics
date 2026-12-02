@@ -1,0 +1,14 @@
+{
+  "name": "risk-metrics",
+  "version": "1.0.0",
+  "description": "Paste returns or prices; get CAGR, volatility, Sharpe, Sortino, max drawdown and Calmar.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Essa Shakeel (https://www.essashakeel.com)",
+  "homepage": "https://essa-shakeel.github.io/risk-metrics/",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "npx --yes serve ."
+  }
+}

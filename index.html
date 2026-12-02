@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" style="--accent:#7c3aed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Risk Metrics · Free Open-Source Calculator</title>
+<meta name="description" content="Paste returns or prices; get CAGR, volatility, Sharpe, Sortino, max drawdown and Calmar.">
+<meta property="og:title" content="Portfolio Risk Metrics">
+<meta property="og:description" content="Paste returns or prices; get CAGR, volatility, Sharpe, Sortino, max drawdown and Calmar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://essa-shakeel.github.io/risk-metrics/">
+<meta property="og:image" content="https://essa-shakeel.github.io/risk-metrics/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://essa-shakeel.github.io/risk-metrics/assets/og.png">
+<meta name="theme-color" content="#7c3aed">
+<meta name="author" content="Essa Shakeel">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c3aed'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>
+  <span class="tag">#48 · Investing</span>
+  <a class="gh" href="https://github.com/Essa-Shakeel/risk-metrics">View source on GitHub</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Portfolio Risk Metrics</h1>
+    <p class="lead">Paste returns or prices; get CAGR, volatility, Sharpe, Sortino, max drawdown and Calmar.</p>
+  </section>
+
+  <div class="grid">
+    <form id="inputs" class="card" autocomplete="off" onsubmit="return false">
+      <h2>Your numbers</h2>
+      <label class="field"><span>Monthly closes</span>
+        <textarea name="data" rows="10" spellcheck="false">2023-12,30.12
+2024-01,30.40
+2024-02,30.71
+2024-03,31.02
+2024-04,30.55
+2024-05,30.88
+2024-06,31.27
+2024-07,31.84
+2024-08,32.10
+2024-09,32.46
+2024-10,31.98
+2024-11,32.71
+2024-12,32.02
+2025-01,32.36
+2025-02,32.94
+2025-03,32.38
+2025-04,31.06
+2025-05,32.27
+2025-06,32.85
+2025-07,33.19
+2025-08,33.52
+2025-09,33.14
+2025-10,33.93
+2025-11,34.11
+2025-12,34.32
+2026-01,34.58
+2026-02,34.19
+2026-03,33.36
+2026-04,33.92
+2026-05,34.47
+2026-06,34.05
+2026-07,34.83
+2026-08,35.21
+2026-09,34.66
+2026-10,35.02
+2026-11,35.46</textarea>
+        <small>One line per period: date, then value. Use a dot for decimals and no thousands separators.</small>
+      </label>
+      <div class="row">
+        <label class="field"><span>Values are</span>
+          <select name="kind">
+            <option value="prices" selected>Closing prices</option>
+            <option value="returns">Periodic returns (%)</option>
+          </select>
+        </label>
+        <label class="field"><span>Periods per year</span>
+          <select name="periods">
+            <option value="252">Daily (252)</option>
+            <option value="52">Weekly (52)</option>
+            <option value="12" selected>Monthly (12)</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>Risk-free rate (%)</span><input type="number" name="rf" value="2.75" min="0" step="any"><small>Annual rate used for Sharpe and Sortino</small></label>
+    </form>
+    <section id="results" class="card" aria-live="polite">
+      <h2>Results</h2>
+      <div id="kpis" class="kpis"></div>
+      <p class="note" id="verdict"></p>
+      <h3>Statistics</h3>
+      <div id="table"></div>
+      <h3>Growth of $10,000</h3>
+      <div class="chart short"><canvas id="growth" role="img" aria-label="Line chart of the value of 10,000 dollars over the series"></canvas></div>
+      <h3>Drawdown from peak</h3>
+      <div class="chart short"><canvas id="drawdown" role="img" aria-label="Line chart of the fall from the running peak, at zero at each new high"></canvas></div>
+    </section>
+  </div>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <p>Each return is <code>r = P(t) / P(t-1) - 1</code>. CAGR is <code>(P(end) / P(start))^(1 / years) - 1</code>, where years is the number of returns divided by periods per year. Annualised volatility is the sample standard deviation of returns times <code>sqrt(periods)</code>.</p>
+    <p><strong>Sharpe</strong> is <code>(mean return x periods - rf) / volatility</code>. <strong>Sortino</strong> uses the same excess return over the downside deviation, <code>sqrt(mean of min(r - rf / periods, 0)^2) x sqrt(periods)</code>, so only returns below the risk-free rate count as risk.</p>
+    <p><strong>Max drawdown</strong> is the lowest value of <code>P(t) / running peak - 1</code>. Recovery is the first later close at or above that peak. <strong>Calmar</strong> is CAGR divided by the size of the max drawdown.</p>
+    <p>Limits: past returns do not predict future ones, and the ratios depend on the window you choose. For an ETF, use a total-return price series, which reinvests distributions, or the returns will leave out income. The default series is illustrative only and is not the price history of any fund. Paste real closes to get your own figures.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  Built by <a href="https://www.essashakeel.com">Essa Shakeel</a> ·
+  <a href="https://github.com/Essa-Shakeel/risk-metrics">Source code (MIT)</a> ·
+  Part of <a href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>, 100 free open-source money tools.<br>
+  Educational tool, not financial advice. Runs 100% in your browser: nothing you type is sent anywhere.
+</div></footer>
+</body>
+</html>

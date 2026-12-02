@@ -1,0 +1,11 @@
+{
+  "features": [
+    "Accepts dated prices or periodic returns, pasted from a spreadsheet",
+    "CAGR, annualised volatility, Sharpe and Sortino ratios, and Calmar ratio",
+    "Max drawdown with the peak, trough and recovery dates",
+    "Best and worst period",
+    "Growth of $10,000 and drawdown charts"
+  ],
+  "how": "Returns are `P(t) / P(t-1) - 1`. CAGR is `(P_end / P_start)^(1/years) - 1`, volatility is the sample standard deviation times `sqrt(periods)`, and Sharpe is `(mean x periods - rf) / volatility`. Max drawdown is the lowest `P(t) / running peak - 1`.",
+  "topics": ["risk-metrics", "sharpe-ratio", "max-drawdown", "portfolio"]
+}
